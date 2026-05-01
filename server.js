@@ -14,19 +14,12 @@ io.on("connection", (socket) => {
 
     const containerName = "lab_" + socket.id;
 
-const shell = pty.spawn("docker", [
-    "run",
-    "--name", containerName,
-    "-it",
-    "--rm",
-    "--memory=256m",
-    "--cpus=0.5",
-    "cyberlab",
-    "bash"
-], {
+const shell = pty.spawn("bash", [], {
     name: "xterm-color",
     cols: 80,
     rows: 30,
+    cwd: process.env.HOME,
+    env: process.env
 });
 
     shell.onData(data => socket.emit("output", data));

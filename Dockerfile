@@ -1,10 +1,10 @@
-FROM ubuntu
+FROM node:18
 
-RUN apt update && apt install -y \
-    nmap \
-    net-tools \
-    iputils-ping \
-    curl \
-    nano
+WORKDIR /app
 
-CMD ["bash"]
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+
+CMD ["node", "server.js"]
