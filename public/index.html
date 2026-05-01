@@ -1,21 +1,87 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm/css/xterm.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NH TECHNO | Linux Lab</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm/css/xterm.css" />
+    <link rel="stylesheet" href="terminal.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-  <div id="terminal"></div>
+    <div class="terminal-window">
+        <div class="terminal-header">
+            <div class="window-controls">
+                <div class="control close"></div>
+                <div class="control minimize"></div>
+                <div class="control maximize"></div>
+            </div>
+            <div class="window-title">
+                <i class="fas fa-terminal"></i>
+                <span>root@nh-techno: ~</span>
+            </div>
+            <div style="width: 52px;"></div> <!-- Spacer for symmetry -->
+        </div>
+        <div id="terminal"></div>
+    </div>
 
-  <script src="/socket.io/socket.io.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xterm/lib/xterm.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xterm/lib/xterm.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit/lib/xterm-addon-fit.js"></script>
 
-  <script>
-    const socket = io();
-    const term = new Terminal();
-    term.open(document.getElementById("terminal"));
+    <script>
+        const socket = io();
+        const term = new Terminal({
+            cursorBlink: true,
+            fontFamily: '"JetBrains Mono", monospace',
+            fontSize: 14,
+            theme: {
+                background: 'transparent',
+                foreground: '#f8fafc',
+                cursor: '#38bdf8',
+                selection: 'rgba(56, 189, 248, 0.3)',
+                black: '#1e293b',
+                red: '#ef4444',
+                green: '#22c55e',
+                yellow: '#eab308',
+                blue: '#3b82f6',
+                magenta: '#a855f7',
+                cyan: '#06b6d4',
+                white: '#cbd5e1',
+                brightBlack: '#64748b',
+                brightRed: '#f87171',
+                brightGreen: '#4ade80',
+                brightYellow: '#fbbf24',
+                brightBlue: '#60a5fa',
+                brightMagenta: '#c084fc',
+                brightCyan: '#22d3ee',
+                brightWhite: '#f1f5f9'
+            }
+        });
 
-    term.onData(data => socket.emit("input", data));
-    socket.on("output", data => term.write(data));
-  </script>
+        const fitAddon = new FitAddon.FitAddon();
+        term.loadAddon(fitAddon);
+        term.open(document.getElementById("terminal"));
+        fitAddon.fit();
+        
+        // Initial welcome message
+        term.writeln("\x1b[38;5;39m   _  _ _  _    ___ ____ ____ _  _ _  _ ____ \x1b[0m");
+        term.writeln("\x1b[38;5;39m   |\\ | |--|     |  |___ |    |__| |\\ | |  | \x1b[0m");
+        term.writeln("\x1b[38;5;39m   | \\| |  |     |  |___ |___ |  | | \\| |__| \x1b[0m");
+        term.writeln("\x1b[38;5;39m                                             \x1b[0m");
+        term.writeln("\x1b[1mWelcome to NH TECHNO Linux Lab!\x1b[0m");
+        term.writeln("Type \x1b[32mhelp\x1b[0m to see available commands.");
+        term.writeln("");
+
+        term.onData(data => socket.emit("input", data));
+        socket.on("output", data => term.write(data));
+
+        // Adjust rows/cols on window resize
+        window.addEventListener('resize', () => {
+            fitAddon.fit();
+        });
+    </script>
+
 </body>
-</html>
+</html>
